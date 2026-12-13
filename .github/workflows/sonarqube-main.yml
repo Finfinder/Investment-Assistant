@@ -6,8 +6,8 @@ name: SonarQube Analysis (main)
 #
 # Prerequisites (repository settings):
 #   - Variables -> SONAR_HOST_URL : SonarQube URL reachable from the runner
-#     (GitHub-hosted runners CANNOT reach localhost; use a tunnel,
-#      Tailscale, or a self-hosted runner on the machine hosting SonarQube)
+#     (self-hosted runner on this machine; the scanner container
+#      reaches SonarQube via http://host.docker.internal:9000)
 #   - Secrets    -> SONAR_TOKEN  : SonarQube user token with analysis rights
 
 on:
@@ -15,20 +15,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   sonarqube:
     name: SonarQube Scan (main)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, sonarqube]
     steps:
       - name: Checkout (full history for blame / new-code detection)
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Install ShellCheck
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y shellcheck
 
       - name: SonarQube Scan
         env:
